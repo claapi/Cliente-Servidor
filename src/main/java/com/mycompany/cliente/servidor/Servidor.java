@@ -1,13 +1,22 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.cliente.servidor;
 
-/**
- *
- * @author valas
- */
+import java.net.*;
+import java.io.*;
+
 public class Servidor {
-    
+    public static void main(String[] args) {
+        try {
+            ServerSocket servidor = new ServerSocket(5000);
+            System.out.println("Esperando conexión...");
+
+            while (true) {
+                Socket cliente = servidor.accept();
+
+                HiloManejaClientes hilo = new HiloManejaClientes(cliente);
+                hilo.start();
+            }                 
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 }
