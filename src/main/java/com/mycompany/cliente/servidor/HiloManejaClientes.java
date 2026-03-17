@@ -2,28 +2,59 @@ package com.mycompany.cliente.servidor;
 
 import java.net.*;
 import java.io.*;
+import java.net.Socket;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
 
 class HiloManejaClientes extends Thread {
 
-    private Socket socket; //Socket del cliente
+    private Socket socket;
+    private Contador contador;
 
-    public HiloManejaClientes(Socket socket) {
+    public HiloManejaClientes(Socket socket, Contador contador) {
         this.socket = socket;
+        this.contador = contador;
     }
 
+    @Override
     public void run() {
         System.out.println("Atendiendo cliente en hilo");
 
-        try { //Acciones del cliente
+        try {
             BufferedReader entrada = new BufferedReader(
                 new InputStreamReader(socket.getInputStream())
             );
 
-            String mensaje = entrada.readLine();
-            System.out.println("Cliente dice: " + mensaje);
+            PrintWriter salida = new PrintWriter(socket.getOutputStream(), true);
+
+            String mensaje;
+
+            while ((mensaje = entrada.readLine()) != null) {
+                System.out.println("Cliente dice: " + mensaje);
+
+                if (mensaje.equalsIgnoreCase("INC")) {
+                    int nuevoValor = contador.incrementar();
+                    salida.println("Contador actualizado: " + nuevoValor);
+
+                } else if (mensaje.equalsIgnoreCase("GET")) {
+                    int valorActual = contador.obtener();
+                    salida.println("Valor actual del contador: " + valorActual);
+
+                } else if (mensaje.equalsIgnoreCase("SALIR")) {
+                    salida.println("Conexion cerrada");
+                    break;
+
+                } else {
+                    salida.println("Comando no valido. Usa INC, GET o SALIR");
+                }
+            }
+
+            socket.close();
+            System.out.println("Cliente desconectado");
 
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("Error al atender cliente: " + e.getMessage());
         }
     }
 }
