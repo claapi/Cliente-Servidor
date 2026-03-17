@@ -9,11 +9,11 @@ import java.io.PrintWriter;
 
 class HiloManejaClientes extends Thread {
 
-    private Socket socket;
+    private Socket socket;     //Creación de variables
     private Contador contador;
 
     public HiloManejaClientes(Socket socket, Contador contador) {
-        this.socket = socket;
+        this.socket = socket;       //Asignacion de variables
         this.contador = contador;
     }
 
@@ -33,15 +33,15 @@ class HiloManejaClientes extends Thread {
             while ((mensaje = entrada.readLine()) != null) {
                 System.out.println("Cliente dice: " + mensaje);
 
-                if (mensaje.equalsIgnoreCase("INC")) {
-                    int nuevoValor = contador.incrementar();
+                if (mensaje.equalsIgnoreCase("INC")) {  //Se hace un ciclo para la interacción del cliente
+                    int nuevoValor = contador.incrementar();    //Se incrementa el valor del contador
                     salida.println("Contador actualizado: " + nuevoValor);
 
-                } else if (mensaje.equalsIgnoreCase("GET")) {
+                } else if (mensaje.equalsIgnoreCase("GET")) {   //Se obtiene el valor del contador
                     int valorActual = contador.obtener();
                     salida.println("Valor actual del contador: " + valorActual);
 
-                } else if (mensaje.equalsIgnoreCase("SALIR")) {
+                } else if (mensaje.equalsIgnoreCase("SALIR")) { //Se sale del programa
                     salida.println("Conexion cerrada");
                     break;
 
